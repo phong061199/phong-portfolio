@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    container_name: phong_web
+    ports:
+      - "1010:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 500M
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: phong_cloudflared
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN:?Thieu CF_TUNNEL_TOKEN trong file .env}
+    depends_on:
+      - web
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 500M
