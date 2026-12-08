@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Tất cả dự án — Trương Quốc Phong</title>
+  <script>
+    (function () {
+      var d = document.documentElement, t = null, l = null;
+      try { t = localStorage.getItem('pqp-theme'); l = localStorage.getItem('pqp-lang'); } catch (e) {}
+      if (!t) t = 'dark';
+      if (!l) l = (navigator.language || 'vi').toLowerCase().indexOf('vi') === 0 ? 'vi' : 'en';
+      d.setAttribute('data-theme', t);
+      d.setAttribute('data-lang', l);
+      d.lang = l;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .p-page { padding-top: clamp(5.8rem, 10vw, 7.5rem); padding-bottom: 5rem; min-height: 100vh; }
+    .p-controls { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; max-width: 56rem; margin: 0.4rem auto 0; }
+    .p-search-wrap { position: relative; width: 100%; max-width: 30rem; }
+    .p-search {
+      width: 100%; padding: 0.7rem 1rem 0.7rem 2.5rem;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--fg);
+      font-family: var(--font-body); font-size: 0.9rem;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .p-search::placeholder { color: var(--muted); }
+    .p-search:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(167,139,250,.18); }
+    .p-search-ico { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .p-count { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+    .wgrid { max-width: 76rem; }
+    .wcard .thumb { position: relative; border: 0; border-radius: 0; width: 100%; aspect-ratio: 16 / 8.6; overflow: hidden; background: linear-gradient(135deg, #1A1030, #0F2A3A); }
+    .wcard .thumb img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center top; display: block; transition: transform .35s ease; }
+    .wcard:hover .thumb img { transform: scale(1.03); }
+    .real-badge {
+      position: absolute; right: 0.7rem; top: 0.7rem;
+      background: rgba(10, 8, 14, 0.78); color: #34D399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 999px; padding: 0.14rem 0.55rem;
+      font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+    .lang-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.1rem; }
+    .lang-pill {
+      font-family: var(--font-mono); font-size: 0.66rem;
+      padding: 0.12rem 0.5rem; border-radius: 999px;
+      background: rgba(167,139,250,.14); color: var(--violet);
+      border: 1px solid rgba(167,139,250,.32);
+    }
+    :root[data-theme="light"] .lang-pill { background: rgba(109,40,217,.08); color: #5B21B6; border-color: rgba(109,40,217,.25); }
+    .meta-mini { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin: 0.15rem 0 0; line-height: 1.45; }
+    .wfoot { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--line); }
+    .wfoot .st { margin: 0; font-size: 0.72rem; }
+    .wfoot .open-lbl { font-family: var(--font-mono); font-size: 0.7rem; color: var(--violet); white-space: nowrap; }
+
+    .p-empty { text-align: center; padding: 3.5rem 1rem; color: var(--muted); font-size: 0.95rem; }
+
+    /* Detail modal */
+    .m-panel.detail { max-width: 56rem; }
+    .m-media { position: relative; background: linear-gradient(135deg, #1A1030, #0F2A3A); border-bottom: 1px solid var(--line); }
+    .m-media img { display: block; width: 100%; aspect-ratio: 16 / 8.6; object-fit: cover; object-position: center top; background: #0c0912; }
+    .m-media svg { display: block; width: 100%; max-height: 17rem; }
+    .m-zoom {
+      position: absolute; right: 0.8rem; bottom: 0.8rem;
+      background: rgba(10,8,14,.82); color: #F4F0FF; border: 1px solid rgba(167,139,250,.45);
+      border-radius: 999px; padding: 0.25rem 0.75rem; font-family: var(--font-mono); font-size: 0.66rem;
+      text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
+    }
+    .m-zoom:hover { background: var(--violet); color: #170C2C; }
+    .specs-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;
+      padding: 0.95rem; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(167,139,250,.04);
+    }
+    @media (max-width: 40rem) { .specs-grid { grid-template-columns: minmax(0, 1fr); } }
+    .spec-item { display: flex; flex-direction: column; gap: 0.15rem; }
+    .spec-item span { font-family: var(--font-mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .spec-item strong { font-size: 0.88rem; font-weight: 500; color: var(--fg); overflow-wrap: anywhere; }
+    .m-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line);
+    }
+    .m-nav-btn {
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em;
+      padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--fg); cursor: pointer; transition: border-color .15s, color .15s;
+    }
+    .m-nav-btn:hover { border-color: var(--violet); color: var(--violet); }
+  </style>
+</head>
+<body class="on-works">
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html#du-an" id="back-top">← Quay lại Portfolio</a>
+      <span class="mail-top mono" id="top-badge">Antigravity · 20 Dự án</span>
+      <nav class="links" aria-label="Điều hướng">
+        <a href="index.html#gioi-thieu" id="nav-about">Giới thiệu</a>
+        <a href="index.html#lien-he" id="nav-contact">Liên hệ</a>
+        <div class="seg" role="group" aria-label="Language / Ngôn ngữ">
+          <button type="button" data-set-lang="vi" aria-pressed="true">VI</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="theme" type="button" id="theme" aria-label="Theme">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="p-page">
+    <div class="wrap">
+      <div class="wv-head">
+        <a class="back" href="index.html#du-an" id="back-pill">← Trang chủ Portfolio</a>
+        <h1 class="wv-title" id="pg-title">Kho dự án <span class="v">Antigravity</span></h1>
+        <p class="wv-sub" id="pg-sub">Xem chi tiết từng dự án đã xây dựng: chức năng bên trong, ngôn ngữ lập trình, công nghệ và ảnh giao diện thực tế.</p>
+
+        <div class="p-controls">
+          <div class="p-search-wrap">
+            <svg class="p-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="p-search" class="p-search" placeholder="Tìm theo tên, ngôn ngữ (Python, TypeScript, C#, PHP...), công nghệ..." aria-label="Tìm kiếm dự án">
+          </div>
+          <div class="filters wf" role="group" aria-label="Lọc dự án">
+            <button class="chip wchip" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+            <button class="chip wchip" type="button" data-filter="it-ops" aria-pressed="false">Vận hành IT</button>
+            <button class="chip wchip" type="button" data-filter="web" aria-pressed="false">Web</button>
+            <button class="chip wchip" type="button" data-filter="app" aria-pressed="false">App</button>
+            <button class="chip wchip" type="button" data-filter="ai" aria-pressed="false">AI &amp; Bot</button>
+            <button class="chip wchip" type="button" data-filter="monitor" aria-pressed="false">Monitor &amp; Mạng</button>
+            <button class="chip wchip" type="button" data-filter="has-img" aria-pressed="false">Có ảnh thực tế</button>
+          </div>
+          <p class="p-count" id="p-count">Hiển thị 20 / 20 dự án</p>
+        </div>
+      </div>
+
+      <div class="wgrid" id="wgrid"></div>
+      <div class="p-empty" id="p-empty" hidden>Không tìm thấy dự án phù hợp với từ khóa hoặc bộ lọc hiện tại.</div>
+
+      <div class="wv-end">
+        <a class="back" href="index.html#du-an" id="back-bottom">← Quay lại trang chính</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="m-panel detail" id="m-panel"></div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <p id="ft-copy">Thiết kế và viết bởi Phong</p>
+      <p>© 2026</p>
+    </div>
+  </footer>
+
+  <script src="js/projects-data.js?v=20261208d"></script>
+  <script>
+  (function () {
+    var P = window.PORTFOLIO_PROJECTS || [];
+    var d = document.documentElement;
+    var grid = document.getElementById('wgrid');
+    var emptyEl = document.getElementById('p-empty');
+    var countEl = document.getElementById('p-count');
+    var searchEl = document.getElementById('p-search');
+    var chips = document.querySelectorAll('.wchip');
+    var modal = document.getElementById('modal');
+    var panel = document.getElementById('m-panel');
+
+    var activeFilter = 'all';
+    var searchTerm = '';
+    var currentModalId = null;
+    var lastFocus = null;
+    var closeBtn = null;
+
+    var UI = {
+      vi: {
+        docTitle: 'Tất cả dự án — Trương Quốc Phong',
+        backTop: '← Quay lại Portfolio',
+        topBadge: 'Antigravity · 20 Dự án',
+        navAbout: 'Giới thiệu',
+        navContact: 'Liên hệ',
+        backPill: '← Trang chủ Portfolio',
+        pgTitle: 'Kho dự án <span class="v">Antigravity</span>',
+        pgSub: 'Xem chi tiết từng dự án đã xây dựng: chức năng bên trong, ngôn ngữ lập trình, công nghệ và ảnh giao diện thực tế.',
+        searchPh: 'Tìm theo tên, ngôn ngữ (Python, TypeScript, C#, PHP...), công nghệ...',
+        fAll: 'Tất cả',
+        fItOps: 'Vận hành IT',
+        fWeb: 'Web',
+        fApp: 'App',
+        fAi: 'AI & Bot',
+        fMonitor: 'Monitor & Mạng',
+        fImg: 'Có ảnh thực tế',
+        countFmt: function (n, total) { return 'Hiển thị ' + n + ' / ' + total + ' dự án'; },
+        empty: 'Không tìm thấy dự án phù hợp với từ khóa hoặc bộ lọc hiện tại.',
+        backBottom: '← Quay lại trang chính',
+        ftCopy: 'Thiết kế và viết bởi Phong',
+        realBadge: 'Ảnh thực tế',
+        openLbl: 'Xem chi tiết →',
+        runtimeLbl: 'Môi trường:',
+        closeLbl: 'Đóng',
+        zoomLbl: 'Mở ảnh gốc ↗',
+        specLang: 'Ngôn ngữ lập trình',
+        specRuntime: 'Môi trường & Triển khai',
+        specCat: 'Phân loại & Trạng thái',
+        secOverview: 'Tổng quan dự án',
+        secInside: 'Trong dự án có gì?',
+        secStack: 'Công nghệ & Thư viện',
+        prevBtn: '← Dự án trước',
+        nextBtn: 'Dự án tiếp theo →',
+        ghBtn: 'Xem README & Sơ đồ trên GitHub ↗',
+        srcBtn: 'Xem Source Code ↗'
+      },
+      en: {
+        docTitle: 'All Projects — Truong Quoc Phong',
+        backTop: '← Back to Portfolio',
+        topBadge: 'Antigravity · 20 Projects',
+        navAbout: 'About',
+        navContact: 'Contact',
+        backPill: '← Portfolio Home',
+        pgTitle: 'Antigravity <span class="v">Project Archive</span>',
+        pgSub: 'Explore every built project in detail: internal modules, programming languages, tech stack, and real UI screenshots.',
+        searchPh: 'Search by name, language (Python, TypeScript, C#, PHP...), or stack...',
+        fAll: 'All',
+        fItOps: 'IT Operations',
+        fWeb: 'Web',
+        fApp: 'App',
+        fAi: 'AI & Bots',
+        fMonitor: 'Monitor & Network',
+        fImg: 'With Screenshots',
+        countFmt: function (n, total) { return 'Showing ' + n + ' / ' + total + ' projects'; },
+        empty: 'No projects matched your search or selected filter.',
+        backBottom: '← Back to Home',
+        ftCopy: 'Designed and written by Phong',
+        realBadge: 'Screenshot',
+        openLbl: 'View details →',
+        runtimeLbl: 'Runtime:',
+        closeLbl: 'Close',
+        zoomLbl: 'Open full image ↗',
+        specLang: 'Languages',
+        specRuntime: 'Runtime & Deployment',
+        specCat: 'Category & Status',
+        secOverview: 'Project Overview',
+        secInside: 'What is inside this project?',
+        secStack: 'Tech Stack & Libraries',
+        prevBtn: '← Previous',
+        nextBtn: 'Next project →',
+        ghBtn: 'View README & Diagram on GitHub ↗',
+        srcBtn: 'View Source Code ↗'
+      }
+    };
+
+    function lang() { return d.getAttribute('data-lang') === 'en' ? 'en' : 'vi'; }
+    function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function byId(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; return null; }
+    function indexById(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
+
+    function renderGrid() {
+      var l = lang();
+      var ui = UI[l];
+      grid.textContent = '';
+      var visible = 0;
+      var q = searchTerm.trim().toLowerCase();
+
+      P.forEach(function (p) {
+        var tr = p[l] || p.vi;
+        var tags = (p.tags || '').toLowerCase().split(' ');
+        var matchFilter = activeFilter === 'all' ||
+          (activeFilter === 'has-img' ? !!p.image : tags.indexOf(activeFilter) !== -1);
+
+        var hay = [
+          tr.title, tr.h4, tr.short, tr.long, tr.runtime,
+          p.langs.join(' '), p.stack.join(' '), p.id
+        ].join(' ').toLowerCase();
+        var matchSearch = !q || hay.indexOf(q) !== -1;
+
+        if (!matchFilter || !matchSearch) return;
+        visible++;
+
+        var card = el('article', 'wcard');
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', tr.title);
+        card.dataset.id = p.id;
+
+        var th = el('div', 'thumb');
+        if (p.image) {
+          var img = document.createElement('img');
+          img.src = p.image;
+          img.alt = tr.title;
+          img.loading = 'lazy';
+          th.appendChild(img);
+          th.appendChild(el('span', 'real-badge', ui.realBadge));
+        } else {
+          th.innerHTML = p.svg;
+        }
+        th.appendChild(el('span', 'badge', pad(visible)));
+
+        var body = el('div', 'wbody');
+        body.appendChild(el('p', 'cat', tr.cat));
+        body.appendChild(el('h3', null, tr.title));
+
+        var langsRow = el('div', 'lang-row');
+        p.langs.forEach(function (lg) { langsRow.appendChild(el('span', 'lang-pill', lg)); });
+        body.appendChild(langsRow);
+
+        body.appendChild(el('p', 'd', tr.short));
+        body.appendChild(el('p', 'meta-mini', ui.runtimeLbl + ' ' + tr.runtime));
+
+        var foot = el('div', 'wfoot');
+        foot.appendChild(el('p', 'st', p.stack.join(' · ')));
+        foot.appendChild(el('span', 'open-lbl', ui.openLbl));
+        body.appendChild(foot);
+
+        card.appendChild(th);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+
+      countEl.textContent = ui.countFmt(visible, P.length);
+      emptyEl.hidden = visible > 0;
+    }
+
+    function applyChrome() {
+      var l = lang();
+      var ui = UI[l];
+      document.title = ui.docTitle;
+      document.getElementById('back-top').textContent = ui.backTop;
+      document.getElementById('top-badge').textContent = ui.topBadge;
+      document.getElementById('nav-about').textContent = ui.navAbout;
+      document.getElementById('nav-contact').textContent = ui.navContact;
+      document.getElementById('back-pill').textContent = ui.backPill;
+      document.getElementById('pg-title').innerHTML = ui.pgTitle;
+      document.getElementById('pg-sub').textContent = ui.pgSub;
+      searchEl.placeholder = ui.searchPh;
+      document.getElementById('p-empty').textContent = ui.empty;
+      document.getElementById('back-bottom').textContent = ui.backBottom;
+      document.getElementById('ft-copy').textContent = ui.ftCopy;
+
+      var fLabels = { all: ui.fAll, 'it-ops': ui.fItOps, web: ui.fWeb, app: ui.fApp, ai: ui.fAi, monitor: ui.fMonitor, 'has-img': ui.fImg };
+      chips.forEach(function (c) {
+        var f = c.getAttribute('data-filter');
+        if (fLabels[f]) c.textContent = fLabels[f];
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-set-lang') === l ? 'true' : 'false');
+      });
+    }
+
+    function openModal(id, from, skipHash) {
+      var p = byId(id);
+      if (!p) return;
+      currentModalId = id;
+      var l = lang();
+      var ui = UI[l];
+      var tr = p[l] || p.vi;
+      lastFocus = from || document.activeElement;
+      panel.textContent = '';
+
+      closeBtn = el('button', 'm-close', '×');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', ui.closeLbl);
+      closeBtn.addEventListener('click', closeModal);
+
+      var media = el('div', 'm-media');
+      if (p.image) {
+        var img = document.createElement('img');
+        img.src = p.image;
+        img.alt = tr.title;
+        media.appendChild(img);
+        var zoom = el('a', 'm-zoom', ui.zoomLbl);
+        zoom.href = p.image;
+        zoom.target = '_blank';
+        zoom.rel = 'noopener';
+        media.appendChild(zoom);
+      } else {
+        media.innerHTML = p.svg;
+      }
+
+      var body = el('div', 'm-body');
+      body.appendChild(el('span', 'mono', p.num + ' · ' + tr.cat));
+      var h = el('h2', null, tr.title);
+      h.id = 'm-title';
+      body.appendChild(h);
+
+      var specs = el('div', 'specs-grid');
+      [
+        [ui.specLang, p.langs.join(', ')],
+        [ui.specRuntime, tr.runtime],
+        [ui.specCat, tr.cat]
+      ].forEach(function (pair) {
+        var item = el('div', 'spec-item');
+        item.appendChild(el('span', null, pair[0]));
+        item.appendChild(el('strong', null, pair[1]));
+        specs.appendChild(item);
+      });
+      body.appendChild(specs);
+
+      body.appendChild(el('h3', 'mono', ui.secOverview));
+      body.appendChild(el('p', null, tr.long));
+
+      body.appendChild(el('h3', 'mono', ui.secInside));
+      var ul = el('ul', 'pts');
+      (tr.modules || tr.pts).forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      body.appendChild(ul);
+
+      body.appendChild(el('h3', 'mono', ui.secStack));
+      var st = el('ul', 'stack');
+      p.stack.forEach(function (t) { st.appendChild(el('li', null, t)); });
+      body.appendChild(st);
+
+      if (p.github || p.source) {
+        var ghWrap = el('div', null);
+        ghWrap.style.cssText = 'margin-top:0.4rem;display:flex;flex-wrap:wrap;gap:0.6rem;';
+        if (p.github) {
+          var ghLink = el('a', 'back', ui.ghBtn);
+          ghLink.href = p.github;
+          ghLink.target = '_blank';
+          ghLink.rel = 'noopener';
+          ghWrap.appendChild(ghLink);
+        }
+        if (p.source) {
+          var srcLink = el('a', 'back', ui.srcBtn);
+          srcLink.href = p.source;
+          srcLink.target = '_blank';
+          srcLink.rel = 'noopener';
+          ghWrap.appendChild(srcLink);
+        }
+        body.appendChild(ghWrap);
+      }
+
+      var nav = el('div', 'm-nav');
+      var idx = indexById(id);
+      var prevP = P[(idx - 1 + P.length) % P.length];
+      var nextP = P[(idx + 1) % P.length];
+      var prevBtn = el('button', 'm-nav-btn', ui.prevBtn);
+      prevBtn.type = 'button';
+      prevBtn.addEventListener('click', function () { openModal(prevP.id, prevBtn); });
+      var nextBtn = el('button', 'm-nav-btn', ui.nextBtn);
+      nextBtn.type = 'button';
+      nextBtn.addEventListener('click', function () { openModal(nextP.id, nextBtn); });
+      nav.appendChild(prevBtn);
+      nav.appendChild(nextBtn);
+      body.appendChild(nav);
+
+      panel.appendChild(closeBtn);
+      panel.appendChild(media);
+      panel.appendChild(body);
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      panel.scrollTop = 0;
+      closeBtn.focus();
+
+      if (!skipHash) {
+        try { history.replaceState(null, '', '#/' + id); } catch (e) {}
+      }
+    }
+
+    function closeModal() {
+      currentModalId = null;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        activeFilter = chip.getAttribute('data-filter');
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        renderGrid();
+      });
+    });
+
+    searchEl.addEventListener('input', function () {
+      searchTerm = searchEl.value || '';
+      renderGrid();
+    });
+
+    grid.addEventListener('click', function (e) {
+      var card = e.target.closest('.wcard[data-id]');
+      if (card) openModal(card.dataset.id, card);
+    });
+    grid.addEventListener('keydown', function (e) {
+      var card = e.target.closest && e.target.closest('.wcard[data-id]');
+      if (card && (e.key === 'Enter' || e.key === ' ') && e.target === card) {
+        e.preventDefault();
+        openModal(card.dataset.id, card);
+      }
+    });
+
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-set-lang');
+        d.setAttribute('data-lang', l);
+        d.lang = l;
+        store('pqp-lang', l);
+        applyChrome();
+        renderGrid();
+        if (currentModalId && !modal.hidden) openModal(currentModalId, null, true);
+      });
+    });
+
+    var th = document.getElementById('theme');
+    if (th) {
+      th.addEventListener('click', function () {
+        var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        d.setAttribute('data-theme', t);
+        store('pqp-theme', t);
+      });
+    }
+
+    /* Cursor dot */
+    var cur = document.getElementById('cursor');
+    if (cur && window.matchMedia('(pointer: fine)').matches) {
+      var tx = 0, ty = 0, cx = 0, cy = 0, sc = 1, ts = 1, run = false;
+      function hot(t) { return !!(t && t.closest && t.closest('a,button,.wcard,.chip,input,[role="button"]')); }
+      window.addEventListener('pointermove', function (e) {
+        tx = e.clientX; ty = e.clientY; cur.classList.add('on');
+        ts = hot(e.target) ? 2.4 : 1; cur.classList.toggle('big', ts > 1);
+        if (!run) { run = true; requestAnimationFrame(tick); }
+      });
+      document.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
+      function tick() {
+        cx += (tx - cx) * 0.16; cy += (ty - cy) * 0.16; sc += (ts - sc) * 0.18;
+        cur.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        if (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3 || Math.abs(ts - sc) > 0.01) requestAnimationFrame(tick); else run = false;
+      }
+    }
+
+    applyChrome();
+    renderGrid();
+
+    function checkHash() {
+      var m = (location.hash || '').match(/^#\/([a-zA-Z0-9_-]+)$/);
+      if (m && byId(m[1])) openModal(m[1], null, true);
+    }
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+  })();
+  </script>
+</body>
+</html>
